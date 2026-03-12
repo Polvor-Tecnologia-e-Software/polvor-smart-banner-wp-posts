@@ -38,6 +38,7 @@
     var categories = selectedTextsFromCheckboxes(card, '.polvor-category-checkbox');
 
     var enabled = card.find('.polvor-enabled-checkbox').is(':checked');
+    var positionValue = card.find('.polvor-position-select').val() || 'inicio';
     var selectedPosition = card.find('.polvor-position-select option:selected').text().trim() || 'Inicio';
     var postsText = posts.length ? posts.join(', ') : 'Todos os posts';
     var categoriesText = categories.length ? categories.join(', ') : 'Todas as categorias';
@@ -48,6 +49,8 @@
     card.find('.polvor-summary-position').text(selectedPosition);
     card.find('.polvor-summary-posts').text(posts.length ? posts.length + ' post(s)' : 'Todos os posts');
     card.find('.polvor-summary-categories').text(categories.length ? categories.length + ' categoria(s)' : 'Todas as categorias');
+    card.attr('data-enabled', enabled ? '1' : '0');
+    card.attr('data-position', positionValue);
   }
 
   function toggleCard(card) {
@@ -122,6 +125,55 @@
     card.remove();
   }
 
+  function cardMatchesFilters(card, searchValue, statusValue, positionValue) {
+    var enabled = card.attr('data-enabled') === '1';
+    var cardPosition = card.attr('data-position') || 'inicio';
+    var statusMatches = statusValue === 'all' || (statusValue === 'active' && enabled) || (statusValue === 'inactive' && !enabled);
+    var positionMatches = positionValue === 'all' || cardPosition === positionValue;
+
+    if (!statusMatches || !positionMatches) {
+      return false;
+    }
+
+    if (!searchValue) {
+      return true;
+    }
+
+    var haystack = [
+      card.find('.polvor-summary-position').text(),
+      card.find('.polvor-target-posts').text(),
+      card.find('.polvor-target-categories').text(),
+      card.find('.polvor-banner-image-url').val(),
+      card.find('input[type="url"]').val()
+    ].join(' ').toLowerCase();
+
+    return haystack.indexOf(searchValue) !== -1;
+  }
+
+  function applyBannerFilters(list) {
+    var searchValue = $('.polvor-banner-search').val().toLowerCase().trim();
+    var statusValue = $('.polvor-banner-status-filter').val() || 'all';
+    var positionValue = $('.polvor-banner-position-filter').val() || 'all';
+    var visibleCount = 0;
+
+    list.find('.polvor-banner-card[data-template="false"]').each(function () {
+      var card = $(this);
+      var matches = cardMatchesFilters(card, searchValue, statusValue, positionValue);
+      card.toggle(matches);
+      if (matches) {
+        visibleCount += 1;
+      }
+    });
+
+    $('.polvor-banner-results').text(visibleCount + ' banner(s) visivel(is)');
+  }
+
+  function setCollapseOnVisibleCards(list, collapsed) {
+    list.find('.polvor-banner-card[data-template="false"]:visible').each(function () {
+      setCardCollapsed($(this), collapsed);
+    });
+  }
+
   $(function () {
     var list = $('.polvor-banner-list');
     if (!list.length) {
@@ -133,16 +185,25 @@
     list.on('click', '.polvor-banner-remove', function (e) {
       e.preventDefault();
       removeBanner($(this));
+      applyBannerFilters(list);
     });
 
     list.on('change', '.polvor-post-checkbox, .polvor-category-checkbox', function () {
       var card = $(this).closest('.polvor-banner-card');
       updateTargets(card);
+      applyBannerFilters(list);
     });
 
     list.on('change', '.polvor-enabled-checkbox, .polvor-position-select', function () {
       var card = $(this).closest('.polvor-banner-card');
       updateTargets(card);
+      applyBannerFilters(list);
+    });
+
+    list.on('input change', '.polvor-banner-image-url, input[type="url"]', function () {
+      var card = $(this).closest('.polvor-banner-card');
+      updateTargets(card);
+      applyBannerFilters(list);
     });
 
     list.on('click', '.polvor-banner-toggle', function (e) {
@@ -175,6 +236,21 @@
     $('.polvor-banner-add').on('click', function (e) {
       e.preventDefault();
       addBanner(list);
+      applyBannerFilters(list);
+    });
+
+    $('.polvor-banner-search, .polvor-banner-status-filter, .polvor-banner-position-filter').on('input change', function () {
+      applyBannerFilters(list);
+    });
+
+    $('.polvor-expand-visible').on('click', function (e) {
+      e.preventDefault();
+      setCollapseOnVisibleCards(list, false);
+    });
+
+    $('.polvor-collapse-visible').on('click', function (e) {
+      e.preventDefault();
+      setCollapseOnVisibleCards(list, true);
     });
 
     $('.polvor-active-list').on('click', '.polvor-active-edit', function (e) {
@@ -193,6 +269,8 @@
 
     if (!list.find('.polvor-banner-card[data-template="false"]').length) {
       addBanner(list);
-    });
+    }
+
+    applyBannerFilters(list);
   });
 })(jQuery);

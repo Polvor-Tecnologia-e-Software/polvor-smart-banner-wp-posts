@@ -304,6 +304,49 @@
   margin-top: 10px;
 }
 
+.polvor-banners-toolbar {
+  background: #ffffff;
+  border: 1px solid var(--polvor-border);
+  border-radius: 10px;
+  padding: 10px;
+  margin-bottom: 10px;
+}
+
+.polvor-banners-toolbar-grid {
+  display: grid;
+  grid-template-columns: minmax(260px, 1.4fr) minmax(130px, 0.8fr) minmax(130px, 0.8fr) auto;
+  gap: 8px;
+  align-items: end;
+}
+
+.polvor-banners-toolbar-grid label {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--polvor-muted);
+}
+
+.polvor-banners-toolbar-grid input,
+.polvor-banners-toolbar-grid select {
+  min-height: 30px;
+  border-radius: 6px;
+  border: 1px solid var(--polvor-border);
+  background: #ffffff;
+}
+
+.polvor-banner-bulk-actions {
+  display: inline-flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-self: end;
+}
+
+.polvor-banner-results {
+  margin: 8px 0 0;
+  color: var(--polvor-muted);
+  font-size: 12px;
+}
+
 .polvor-banner-template {
   display: none;
 }
@@ -334,6 +377,14 @@
 @media (max-width: 960px) {
   .polvor-main-grid {
     grid-template-columns: 1fr;
+  }
+
+  .polvor-banners-toolbar-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .polvor-banner-bulk-actions {
+    justify-self: start;
   }
 
   .polvor-hero {
