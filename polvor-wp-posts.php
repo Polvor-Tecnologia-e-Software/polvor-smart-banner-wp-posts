@@ -66,8 +66,8 @@ class Polvor_Banner_Manager {
         }
 
         wp_enqueue_media();
-        wp_enqueue_style('polvor-wp-posts', plugins_url('assets/polvor-admin.css', __FILE__), array(), '1.1.1');
-        wp_enqueue_script('polvor-wp-posts', plugins_url('assets/polvor-admin.js', __FILE__), array('jquery'), '1.1.1', true);
+        wp_enqueue_style('polvor-wp-posts', plugins_url('assets/polvor-admin.css', __FILE__), array(), '1.1.2');
+        wp_enqueue_script('polvor-wp-posts', plugins_url('assets/polvor-admin.js', __FILE__), array('jquery'), '1.1.2', true);
         wp_localize_script('polvor-wp-posts', 'PolvorWpPosts', array(
             'positions' => $this->positions,
         ));
@@ -182,6 +182,36 @@ class Polvor_Banner_Manager {
 
                 <div class="polvor-section">
                     <h2>Cadastrar banners</h2>
+                    <div class="polvor-banners-toolbar">
+                        <div class="polvor-banners-toolbar-grid">
+                            <label>
+                                Buscar
+                                <input type="search" class="polvor-banner-search" placeholder="Buscar por URL, post ou categoria..." />
+                            </label>
+                            <label>
+                                Status
+                                <select class="polvor-banner-status-filter">
+                                    <option value="all">Todos</option>
+                                    <option value="active">Ativos</option>
+                                    <option value="inactive">Inativos</option>
+                                </select>
+                            </label>
+                            <label>
+                                Posicao
+                                <select class="polvor-banner-position-filter">
+                                    <option value="all">Todas</option>
+                                    <?php foreach ($this->positions as $key => $label) : ?>
+                                        <option value="<?php echo esc_attr($key); ?>"><?php echo esc_html($label); ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </label>
+                            <div class="polvor-banner-bulk-actions">
+                                <button type="button" class="button button-secondary polvor-expand-visible">Expandir visiveis</button>
+                                <button type="button" class="button button-secondary polvor-collapse-visible">Recolher visiveis</button>
+                            </div>
+                        </div>
+                        <p class="polvor-banner-results" aria-live="polite"></p>
+                    </div>
                     <div class="polvor-banner-list" data-next-index="<?php echo esc_attr($next_index); ?>">
                         <?php foreach ($banners as $index => $banner) : ?>
                             <?php $this->render_banner_card($index, $banner, $posts, $categories); ?>
