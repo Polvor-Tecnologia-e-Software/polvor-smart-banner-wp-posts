@@ -40,7 +40,7 @@ class Polvor_Banner_Manager {
     public function add_settings_page() {
         add_menu_page(
             'Polvor WP Posts',
-            'Polvor WP Posts',
+            'Smart Banners',
             'manage_options',
             'polvor-wp-posts',
             array($this, 'render_settings_page'),
